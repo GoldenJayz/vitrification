@@ -39,6 +39,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         println!("Message from {addr}: {msg}");
         if let Ok(port) = msg.trim().parse::<u16>() {
             println!("{port}");
+
+            // now after receiving the port now use it to create a boringtun
+
         } else {
             eprintln!("Failed to parse port from message: {msg}");
         }
