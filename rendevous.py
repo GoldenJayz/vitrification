@@ -10,3 +10,5 @@ data, addr = serversocket.recvfrom(1024)
 
 print(data)
 print(addr)
+
+serversocket.sendto(f"{addr[1]}".encode("UTF-8"), addr)

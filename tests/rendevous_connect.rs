@@ -29,5 +29,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     println!("send {sent} bytes");
 
+    // now have it listen now
+
+    let (len, addr) = sock.recvfrom(&mut buf).await?;
+    println!("{:?} bytes received from {:?}", len, addr);
+    
+    // sock.send_to(b"i kidnap autistic kids");
+
     Ok(())
 }
