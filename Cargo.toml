@@ -6,4 +6,5 @@ edition = "2024"
 [dependencies]
 boringtun = "0.7.1"
 libloading = "0.9.1"
-tokio = "1.55.1"
+smoltcp = "0.14.0"
+tokio = {version="1.55.1", features = ["full"] }

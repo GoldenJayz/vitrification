@@ -16,3 +16,5 @@ maybe run a web server on top of it, convert the rust into web assembly.
 use libload to get C code.
 
 change of plans use TOKIO and make a rendevous server with python
+
+SmolTCP

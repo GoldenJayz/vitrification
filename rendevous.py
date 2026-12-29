@@ -1,13 +1,12 @@
 import socket
 
-serversocket = socket.socket(socket.AF_INET, socket.SOCK_STREAM) # could be DGRAM for UDP
+serversocket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM) # could be DGRAM for UDP
 
-serversocket.bind((socket.gethostname(), 80))
+serversocket.bind(("127.0.0.1", 80)) # socket.gethostname()
 
-serversocket.listen(2)
 
-while True:
-    (clientSocket, addr) = serversocket.accept()
-    print(clientSocket)
-    print(addr)
+print("connected!")
+data, addr = serversocket.recvfrom(1024)
 
+print(data)
+print(addr)
