@@ -1,0 +1,9 @@
+[package]
+name = "FixMyMusic"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+boringtun = "0.7.1"
+libloading = "0.9.1"
+tokio = "1.55.1"
