@@ -11,32 +11,60 @@ Almost every good unit test follows three simple steps:
 */
 
 /*
-
+    now to optimize
 
 */
 
-
+use tokio::time::{timeout, Duration};
 use tokio::net::UdpSocket;
+use std::io::ErrorKind;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // create a socket with tokio and send a packet over to python server
     // Python server sends back the port and utilize that port
-    println!("Hello, world!");
 
-    let sock = UdpSocket::bind("0.0.0.0:0").await?;
-    let sent = sock.send_to(b"hi", "127.0.0.1:80").await?;
-
-    println!("send {sent} bytes");
-
-    // now have it listen now
+    let sock: UdpSocket = UdpSocket::bind("0.0.0.0:0").await?;
     let mut buf = [0; 1024];
-    let (len, addr) = sock.recv_from(&mut buf).await?;
 
-    let packet = &buf[..len];
+
+    let (peer_len, peer_addr) = loop {
+        sock.send_to(b"hi", "127.0.0.1:80").await?;
+
+
+        
+        match timeout(Duration::from_secs(1), sock.recv_from(&mut buf)).await {
+            Ok(Ok((len, addr))) if len > 0 => {
+                break (len, addr);
+            }
+            Ok(res) => res,
+
+            Ok(Ok(_)) => continue,
+
+            Ok(Err(e)) if e.kind() == ErrorKind::ConnectionReset => {
+                println!("Rendevous server is not running...");
+                tokio::time::sleep(Duration::from_millis(200)).await;
+
+                continue;
+            }
+
+            Ok(Err(e)) => return Err(e.into()),
+
+            Err(_) => {
+                println!("Timed out waiting for reply, retrying...");
+                continue;
+            }
+
+        };
+
+
+
+    };
+
+
+    let packet = &buf[..peer_len];
 
     if let Ok(msg) = std::str::from_utf8(packet) { // packet is sending message
-        println!("Message from {addr}: {msg}");
         if let Ok(port) = msg.trim().parse::<u16>() {
             println!("{port}");
 
@@ -47,7 +75,6 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
 
     }
-    println!("{:?} bytes received from {:?}", packet, addr);
     
 
     Ok(())
